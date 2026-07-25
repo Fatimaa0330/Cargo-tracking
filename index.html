@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Islamabad International Cargo Tracking | Premium Global Cargo & Logistics Tracking</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Leaflet CSS for Map Integration -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Embedded Premium Styling -->
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM & VARIABLES
+       ========================================================================== */
+    :root {
+      --bg-dark: #0F1A24;
+      --bg-card: #152433;
+      --bg-card-hover: #1A2D40;
+      --bg-input: #0B131B;
+      --primary-orange: #D48142;
+      --accent-orange: #FFB26B;
+      --text-white: #FFFFFF;
+      --text-gray: #8E9BAA;
+      --text-muted: #576575;
+      --border-color: rgba(212, 129, 66, 0.2);
+      --glass-bg: rgba(21, 36, 51, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      
+      /* Status Colors */
+      --status-delivered: #2E7D32;
+      --status-transit: #0288D1;
+      --status-pending: #F57C00;
+      --status-delayed: #D32F2F;
+      
+      --font-main: 'Plus Jakarta Sans', sans-serif;
+      --font-heading: 'Space Grotesk', sans-serif;
+      --radius: 12px;
+      --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: var(--font-main);
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg-card-hover);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--primary-orange);
+    }
+
+    /* ==========================================================================
+       NAVIGATION BAR
+       ========================================================================== */
+    .navbar {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--glass-border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-white);
+      font-family: var(--font-heading);
+    }
+
+    .brand-logo i {
+      font-size: 1.8rem;
+      color: var(--primary-orange);
+      filter: drop-shadow(0 0 8px rgba(212, 129, 66, 0.4));
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--primary-orange);
+      display: block;
+      letter-spacing: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-white);
+      padding: 0.6rem 1.2rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--primary-orange);
+      border-color: var(--primary-orange);
+      box-shadow: 0 0 15px rgba(212, 129, 66, 0.4);
+    }
+
+    /* ==========================================================================
+       CONTAINERS & VIEWS
+       ========================================================================== */
+    .view-section {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.4s ease-in-out;
+      flex: 1;
+      padding: 2rem 1rem;
+    }
+
+    .view-section.active {
+      display: block;
+      opacity: 1;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* ==========================================================================
+       HERO / HOME SECTION
+       ========================================================================== */
+    .hero-wrapper {
+      position: relative;
+      min-height: calc(85vh - 70px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+      border-radius: 24px;
+      margin-top: 1rem;
+      background: radial-gradient(circle at center, #1A2D40 0%, #0F1A24 100%);
+      border: 1px solid var(--glass-border);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 800px;
+      padding: 2rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-heading);
+      font-size: 3.5rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #FFFFFF 0%, #8E9BAA 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.2rem;
+      color: var(--text-gray);
+      margin-bottom: 2.5rem;
+    }
+
+    .tracking-box {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      padding: 10px;
+      border-radius: 16px;
+      display: flex;
+      gap: 10px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+      transition: var(--transition);
+    }
+
+    .tracking-box:focus-within {
+      border-color: var(--primary-orange);
+      box-shadow: 0 0 25px rgba(212, 129, 66, 0.3);
+    }
+
+    .tracking-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 1rem 1.5rem;
+      color: var(--text-white);
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .tracking-box input::placeholder {
+      color: var(--text-muted);
+      letter-spacing: 0;
+    }
+
+    .btn-orange {
+      background: linear-gradient(135deg, var(--primary-orange) 0%, #B8672B 100%);
+      color: var(--text-white);
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-orange:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(212, 129, 66, 0.4);
+    }
+
+    .hero-features {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 3rem;
+      color: var(--text-gray);
+      font-size: 0.9rem;
+    }
+
+    .hero-features div {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-features i {
+      color: var(--primary-orange);
+    }
+
+    /* Floating Visual Icons */
+    .floating-icon {
+      position: absolute;
+      color: var(--border-color);
+      animation: float 6s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+
+    /* ==========================================================================
+       TRACKING RESULT PAGE
+       ========================================================================== */
+    .tracking-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--glass-glow);
+      position: relative;
+    }
+
+    .status-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--glass-border);
+      margin-bottom: 1.5rem;
+    }
+
+    .status-badge {
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-delivered { background: rgba(46, 125, 50, 0.2); color: #81C784; border: 1px solid var(--status-delivered); }
+    .status-transit { background: rgba(2, 136, 209, 0.2); color: #4FC3F7; border: 1px solid var(--status-transit); }
+    .status-pending { background: rgba(245, 124, 0, 0.2); color: #FFB74D; border: 1px solid var(--status-pending); }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .info-item label {
+      display: block;
+      color: var(--text-gray);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .info-item p {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      margin: 2rem 0;
+      padding-left: 2rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--glass-border);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 1.8rem;
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -2rem;
+      top: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2px solid var(--text-muted);
+      z-index: 2;
+    }
+
+    .timeline-item.completed .timeline-dot {
+      background: var(--primary-orange);
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 10px rgba(212, 129, 66, 0.5);
+    }
+
+    .timeline-item.current .timeline-dot {
+      background: #0288D1;
+      border-color: #4FC3F7;
+      box-shadow: 0 0 12px #0288D1;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(2, 136, 209, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(2, 136, 209, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(2, 136, 209, 0); }
+    }
+
+    .timeline-content {
+      background: rgba(255, 255, 255, 0.02);
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .timeline-content h4 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .timeline-content p {
+      font-size: 0.85rem;
+      color: var(--text-gray);
+    }
+
+    .timeline-time {
+      font-size: 0.75rem;
+      color: var(--primary-orange);
+      margin-top: 4px;
+    }
+
+    /* Live Map Container */
+    #live-map {
+      height: 350px;
+      width: 100%;
+      border-radius: var(--radius);
+      z-index: 10;
+      margin-top: 1rem;
+    }
+
+    /* ==========================================================================
+       ADMIN LOGIN PAGE
+       ========================================================================== */
+    .login-wrapper {
+      max-width: 400px;
+      margin: 4rem auto;
+      text-align: center;
+    }
+
+    .pin-display {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .pin-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      transition: var(--transition);
+    }
+
+    .pin-dot.filled {
+      background: var(--primary-orange);
+      box-shadow: 0 0 12px var(--primary-orange);
+    }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .num-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      color: var(--text-white);
+      padding: 1.2rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .num-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--primary-orange);
+    }
+
+    .shake {
+      animation: shake 0.4s ease-in-out;
+      border-color: var(--status-delayed) !important;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+
+    /* ==========================================================================
+       ADMIN DASHBOARD
+       ========================================================================== */
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      background: rgba(212, 129, 66, 0.1);
+      color: var(--primary-orange);
+    }
+
+    .stat-info h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .stat-info p {
+      font-size: 0.8rem;
+      color: var(--text-gray);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      background: var(--bg-card);
+      padding: 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--glass-border);
+    }
+
+    .search-input {
+      background: var(--bg-input);
+      border: 1px solid var(--glass-border);
+      color: var(--text-white);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      outline: none;
+      width: 250px;
+    }
+
+    .select-input {
+      background: var(--bg-input);
+      border: 1px solid var(--glass-border);
+      color: var(--text-white);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Custom Table Styling */
+    .data-table-container {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--glass-border);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      text-align: left;
+    }
+
+    .data-table th, .data-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .data-table th {
+      background: rgba(0, 0, 0, 0.2);
+      color: var(--text-gray);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .data-table tr:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--glass-border);
+      color: var(--text-gray);
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .icon-btn:hover {
+      color: var(--text-white);
+      border-color: var(--primary-orange);
+      background: var(--primary-orange);
+    }
+
+    .icon-btn.delete:hover {
+      border-color: var(--status-delayed);
+      background: var(--status-delayed);
+    }
+
+    /* Table Inline Status Dropdown */
+    .inline-status-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--accent-orange);
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       MODALS & FORMS
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(5px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem;
+      box-shadow: var(--glass-glow);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-gray);
+      margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--glass-border);
+      color: var(--text-white);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--primary-orange);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--primary-orange);
+      color: var(--text-white);
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius);
+      box-shadow: var(--glass-glow);
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Print Styles */
+    @media print {
+      body * { visibility: hidden; }
+      .printable, .printable * { visibility: visible; }
+      .printable {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        color: #000 !important;
+        background: #fff !important;
+      }
+      .no-print { display: none !important; }
+    }
+
+    @media (max-width: 900px) {
+      .tracking-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: 2.2rem; }
+      .controls-bar { flex-direction: column; align-items: stretch; }
+      .search-input { width: 100%; }
+      .tracking-box { flex-direction: column; }
+      .btn-orange { width: 100%; justify-content: center; }
+      .navbar { flex-direction: column; gap: 1rem; }
+    }
+
+    @media (max-width: 600px) {
+      .hero-features { flex-direction: column; gap: 0.8rem; }
+      .hero-title { font-size: 1.8rem; }
+      #live-map { height: 260px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION BAR -->
+  <nav class="navbar no-print">
+    <a href="#" class="brand-logo" onclick="switchView('home-view')">
+      <i class="fa-solid fa-truck-fast"></i>
+      <div>
+        <span class="brand-title">ISLAMABAD INTERNATIONAL CARGO TRACKING</span>
+        <span class="brand-sub">GLOBAL CARGO LOGISTICS</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <button class="nav-btn" onclick="switchView('home-view')"><i class="fa-solid fa-house"></i> Home</button>
+      <button class="nav-btn" id="admin-nav-btn" onclick="handleAdminNav()"><i class="fa-solid fa-lock"></i> Admin Portal</button>
+    </div>
+  </nav>
+
+  <!-- VIEW 1: HOME PAGE -->
+  <section id="home-view" class="view-section active">
+    <div class="container">
+      <div class="hero-wrapper">
+        <i class="fa-solid fa-ship floating-icon" style="top: 15%; left: 10%; font-size: 2.5rem;"></i>
+        <i class="fa-solid fa-plane floating-icon" style="top: 25%; right: 12%; font-size: 2rem; animation-delay: 2s;"></i>
+        <i class="fa-solid fa-truck-fast floating-icon" style="bottom: 15%; left: 15%; font-size: 2.2rem; animation-delay: 4s;"></i>
+
+        <div class="hero-content">
+          <h1 class="hero-title">WHERE'S MY CARGO?</h1>
+          <p class="hero-subtitle">Enter your tracking number to monitor your global shipment status in real time with Islamabad International Cargo Tracking.</p>
+
+          <form onsubmit="event.preventDefault(); triggerSearch();" class="tracking-box">
+            <input type="text" id="home-tracking-input" placeholder="Enter Tracking Number (e.g., CGO-4K9P2Q)" required>
+            <button type="submit" class="btn-orange">
+              <i class="fa-solid fa-magnifying-glass"></i> Track
+            </button>
+          </form>
+
+          <div class="hero-features">
+            <div><i class="fa-solid fa-shield-halved"></i> Encrypted Tracking</div>
+            <div><i class="fa-solid fa-location-crosshairs"></i> Live GPS Telemetry</div>
+            <div><i class="fa-solid fa-headset"></i> 24/7 Support</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: PUBLIC TRACKING RESULT -->
+  <section id="tracking-view" class="view-section">
+    <div class="container printable" id="printable-area">
+      
+      <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <button class="nav-btn" onclick="switchView('home-view')"><i class="fa-solid fa-arrow-left"></i> Back to Search</button>
+        <div style="display: flex; gap: 10px;">
+          <button class="nav-btn" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Receipt</button>
+          <button class="nav-btn" onclick="downloadReceiptCSV()"><i class="fa-solid fa-download"></i> Download Details</button>
+        </div>
+      </div>
+
+      <div class="tracking-grid">
+        <!-- Left Column -->
+        <div>
+          <div class="glass-card" style="margin-bottom: 1.5rem;">
+            <div class="status-header">
+              <div>
+                <span style="color: var(--text-gray); font-size: 0.8rem; text-transform: uppercase;">Tracking Number</span>
+                <h2 id="tr-number" style="font-family: var(--font-heading); color: var(--accent-orange); font-size: 1.8rem;">CGO-4K9P2Q</h2>
+              </div>
+              <div id="tr-status-badge" class="status-badge status-transit">
+                <i class="fa-solid fa-truck"></i> In Transit
+              </div>
+            </div>
+
+            <div class="info-grid">
+              <div class="info-item"><label>Origin</label><p id="tr-origin">Doha, Qatar</p></div>
+              <div class="info-item"><label>Destination</label><p id="tr-destination">Islamabad, PK</p></div>
+              <div class="info-item"><label>Current Location</label><p id="tr-location">Doha Port Warehouse</p></div>
+              <div class="info-item"><label>Estimated Delivery</label><p id="tr-eta">Nov 15, 2026</p></div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="margin-bottom: 1.5rem;">
+            <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem; font-size: 1.1rem;">
+              <i class="fa-solid fa-circle-info" style="color: var(--primary-orange);"></i> Cargo Details & Logistics
+            </h3>
+            <div class="info-grid">
+              <div class="info-item"><label>Sender</label><p id="tr-sender">Global Qatar Logistics</p></div>
+              <div class="info-item"><label>Receiver</label><p id="tr-receiver">Saher Express PK</p></div>
+              <div class="info-item"><label>Receiver Contact</label><p id="tr-contact">+92 300 1234567</p></div>
+              <div class="info-item"><label>Cargo Type</label><p id="tr-cargotype">Container</p></div>
+              <div class="info-item"><label>Weight / Dim</label><p id="tr-weight">14,200 kg</p></div>
+              <div class="info-item"><label>Shipping Cost</label><p id="tr-cost">5,400 QAR</p></div>
+              <div class="info-item"><label>Courier / Carrier</label><p id="tr-courier">Islamabad International Cargo</p></div>
+              <div class="info-item"><label>Driver / Captain</label><p id="tr-driver">Capt. Marcus Aurel</p></div>
+              <div class="info-item"><label>Vehicle / Vessel</label><p id="tr-vehicle">MV Express Titan</p></div>
+              <div class="info-item"><label>Container ID</label><p id="tr-container">ICT-894012-X</p></div>
+            </div>
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--glass-border);">
+              <label style="color: var(--text-gray); font-size: 0.75rem; text-transform: uppercase;">Special Notes & Instructions</label>
+              <p id="tr-notes" style="font-size: 0.9rem; color: var(--text-gray); margin-top: 4px;">Handle with care.</p>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">
+              <i class="fa-solid fa-route" style="color: var(--primary-orange);"></i> Tracking Timeline
+            </h3>
+            <div class="timeline" id="tr-timeline"></div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+          <div class="glass-card" style="position: sticky; top: 90px;">
+            <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem;">
+              <i class="fa-solid fa-map-location-dot" style="color: var(--primary-orange);"></i> Live Telemetry Map
+            </h3>
+            <p style="font-size: 0.8rem; color: var(--text-gray); margin-bottom: 1rem;">Real-time GPS telemetry provided by Islamabad International Cargo.</p>
+            <div id="live-map"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: ADMIN LOGIN PAGE -->
+  <section id="admin-login-view" class="view-section">
+    <div class="container">
+      <div class="login-wrapper glass-card" id="login-card">
+        <i class="fa-solid fa-shield-halved" style="font-size: 3rem; color: var(--primary-orange); margin-bottom: 1rem;"></i>
+        <h2>ADMINISTRATOR ACCESS</h2>
+        <p style="color: var(--text-gray); font-size: 0.9rem; margin-top: 5px;">Enter security PIN to manage shipments</p>
+
+        <div class="pin-display">
+          <div class="pin-dot" id="dot-0"></div>
+          <div class="pin-dot" id="dot-1"></div>
+          <div class="pin-dot" id="dot-2"></div>
+          <div class="pin-dot" id="dot-3"></div>
+        </div>
+
+        <div class="numpad">
+          <button class="num-btn" onclick="enterPin('1')">1</button>
+          <button class="num-btn" onclick="enterPin('2')">2</button>
+          <button class="num-btn" onclick="enterPin('3')">3</button>
+          <button class="num-btn" onclick="enterPin('4')">4</button>
+          <button class="num-btn" onclick="enterPin('5')">5</button>
+          <button class="num-btn" onclick="enterPin('6')">6</button>
+          <button class="num-btn" onclick="enterPin('7')">7</button>
+          <button class="num-btn" onclick="enterPin('8')">8</button>
+          <button class="num-btn" onclick="enterPin('9')">9</button>
+          <button class="num-btn" style="color: var(--status-delayed);" onclick="clearPin()"><i class="fa-solid fa-delete-left"></i></button>
+          <button class="num-btn" onclick="enterPin('0')">0</button>
+          <button class="num-btn" style="color: var(--primary-orange);" onclick="submitPin()"><i class="fa-solid fa-check"></i></button>
+        </div>
+
+        <p id="login-error" style="color: var(--status-delayed); font-weight: 600; font-size: 0.85rem; margin-top: 1.5rem; visibility: hidden;">
+          Invalid Admin PIN
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: ADMIN DASHBOARD -->
+  <section id="admin-dashboard-view" class="view-section">
+    <div class="container">
+      <div class="dashboard-header">
+        <div>
+          <h2>LOGISTICS CONTROL CENTER</h2>
+          <p style="color: var(--text-gray); font-size: 0.9rem;">Manage global operations & real-time manifests</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn-orange" onclick="openAddModal()"><i class="fa-solid fa-plus"></i> Add Shipment</button>
+          <button class="nav-btn" style="border-color: var(--status-delayed);" onclick="adminLogout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+          <div class="stat-info"><h3 id="stat-total">0</h3><p>Total Shipments</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="color: #81C784;"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="stat-info"><h3 id="stat-delivered">0</h3><p>Delivered Successfully</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="color: #4FC3F7;"><i class="fa-solid fa-truck-fast"></i></div>
+          <div class="stat-info"><h3 id="stat-transit">0</h3><p>In Sea/Road Transit</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="color: #FFB74D;"><i class="fa-solid fa-clock"></i></div>
+          <div class="stat-info"><h3 id="stat-pending">0</h3><p>Processing / Port Clearance</p></div>
+        </div>
+      </div>
+
+      <!-- Controls & Table -->
+      <div class="controls-bar">
+        <input type="text" id="admin-search" class="search-input" placeholder="Search tracking #, sender, destination..." oninput="renderAdminTable()">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <select id="filter-status" class="select-input" onchange="renderAdminTable()">
+            <option value="ALL">All Statuses</option>
+            <option value="Order Placed">1. Order Placed</option>
+            <option value="Order Confirmed">2. Order Confirmed</option>
+            <option value="Pickup in Transit">3. Pickup in Transit</option>
+            <option value="Arrived at Warehouse">4. Arrived at Warehouse</option>
+            <option value="Container Loading">5. Container Loading</option>
+            <option value="Container Dispatched">6. Container Dispatched</option>
+            <option value="Customs Clearance (Qatar)">7. Customs Clearance (Qatar)</option>
+            <option value="Sea Transit">8. Sea Transit</option>
+            <option value="Arrived at Pakistan Port">9. Arrived at Pakistan Port</option>
+            <option value="Customs Clearance (Pakistan)">10. Customs Clearance (Pakistan)</option>
+            <option value="Arrived at Main Distribution Facility">11. Arrived at Main Distribution Facility</option>
+            <option value="Arrived at District Distribution Center">12. Arrived at District Distribution Center</option>
+            <option value="Out for Delivery">13. Out for Delivery</option>
+            <option value="Delivered Successfully">14. Delivered Successfully</option>
+          </select>
+          <select id="sort-by" class="select-input" onchange="renderAdminTable()">
+            <option value="newest">Sort: Newest</option>
+            <option value="oldest">Sort: Oldest</option>
+            <option value="tracking">Sort: Tracking #</option>
+          </select>
+          <button class="nav-btn" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="data-table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tracking ID</th>
+              <th>Route</th>
+              <th>Receiver</th>
+              <th>Current Status (Quick Update)</th>
+              <th>Est. Delivery</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL: ADD / EDIT SHIPMENT -->
+  <div class="modal-overlay" id="shipment-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Create New Shipment Manifest</h3>
+        <button class="icon-btn" onclick="closeModal('shipment-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="shipment-form" onsubmit="event.preventDefault(); saveShipment();">
+        <input type="hidden" id="form-edit-id">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Tracking Number / Shipment ID</label>
+            <input type="text" id="form-tracking" placeholder="Enter Company Tracking #" required>
+          </div>
+          <div class="form-group">
+            <label>Current Status Stage</label>
+            <select id="form-status">
+              <option value="Order Placed">1. Order Placed</option>
+              <option value="Order Confirmed">2. Order Confirmed</option>
+              <option value="Pickup in Transit">3. Pickup in Transit</option>
+              <option value="Arrived at Warehouse">4. Arrived at Warehouse</option>
+              <option value="Container Loading">5. Container Loading</option>
+              <option value="Container Dispatched">6. Container Dispatched</option>
+              <option value="Customs Clearance (Qatar)">7. Customs Clearance (Qatar)</option>
+              <option value="Sea Transit">8. Sea Transit</option>
+              <option value="Arrived at Pakistan Port">9. Arrived at Pakistan Port</option>
+              <option value="Customs Clearance (Pakistan)">10. Customs Clearance (Pakistan)</option>
+              <option value="Arrived at Main Distribution Facility">11. Arrived at Main Distribution Facility</option>
+              <option value="Arrived at District Distribution Center">12. Arrived at District Distribution Center</option>
+              <option value="Out for Delivery">13. Out for Delivery</option>
+              <option value="Delivered Successfully">14. Delivered Successfully</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sender Name</label>
+            <input type="text" id="form-sender" required>
+          </div>
+          <div class="form-group">
+            <label>Receiver Name</label>
+            <input type="text" id="form-receiver" required>
+          </div>
+          <div class="form-group">
+            <label>Receiver Phone</label>
+            <input type="text" id="form-receiver-phone" required>
+          </div>
+          <div class="form-group">
+            <label>Origin</label>
+            <input type="text" id="form-origin" placeholder="Doha, Qatar" required>
+          </div>
+          <div class="form-group">
+            <label>Destination</label>
+            <input type="text" id="form-destination" placeholder="City, Pakistan" required>
+          </div>
+          <div class="form-group">
+            <label>Current Location</label>
+            <input type="text" id="form-location" placeholder="Checkpoint / Facility Name" required>
+          </div>
+          <div class="form-group">
+            <label>Cargo Type</label>
+            <select id="form-cargotype">
+              <option value="Container">Container</option>
+              <option value="Parcel">Parcel</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Medicine">Medicine</option>
+              <option value="Heavy Equipment">Heavy Equipment</option>
+              <option value="Documents">Documents</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Weight (kg)</label>
+            <input type="text" id="form-weight" required>
+          </div>
+          <div class="form-group">
+            <label>Shipping Cost (QAR)</label>
+            <input type="number" id="form-cost" placeholder="Cost in QAR" required>
+          </div>
+          <div class="form-group">
+            <label>Estimated Delivery</label>
+            <input type="date" id="form-eta" required>
+          </div>
+          <div class="form-group">
+            <label>Courier / Company</label>
+            <input type="text" id="form-courier" value="Islamabad International Cargo Tracking">
+          </div>
+          <div class="form-group">
+            <label>Driver / Captain</label>
+            <input type="text" id="form-driver">
+          </div>
+          <div class="form-group">
+            <label>Vehicle / Vessel #</label>
+            <input type="text" id="form-vehicle">
+          </div>
+          <div class="form-group">
+            <label>Container #</label>
+            <input type="text" id="form-container">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 1rem;">
+          <label>Special Instructions & Notes</label>
+          <textarea id="form-notes" rows="2"></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 1.5rem;">
+          <button type="button" class="nav-btn" onclick="closeModal('shipment-modal')">Cancel</button>
+          <button type="submit" class="btn-orange">Save Shipment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast">
+    <i class="fa-solid fa-circle-check" style="color: var(--primary-orange); font-size: 1.2rem;"></i>
+    <span id="toast-message">Notification action complete.</span>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    /* --------------------------------------------------------------------------
+       1. DATA ENGINE (STORAGE & ALL 14 STATUS STAGES)
+       -------------------------------------------------------------------------- */
+    const STORAGE_KEY = 'ISLAMABAD_INTL_CARGO_SHIPMENTS_DB_2026';
+    const ADMIN_PIN = '2026';
+
+    const ALL_STAGES = [
+      "Order Placed",
+      "Order Confirmed",
+      "Pickup in Transit",
+      "Arrived at Warehouse",
+      "Container Loading",
+      "Container Dispatched",
+      "Customs Clearance (Qatar)",
+      "Sea Transit",
+      "Arrived at Pakistan Port",
+      "Customs Clearance (Pakistan)",
+      "Arrived at Main Distribution Facility",
+      "Arrived at District Distribution Center",
+      "Out for Delivery",
+      "Delivered Successfully"
+    ];
+
+    const initialShipments = [
+      {
+        id: '1',
+        trackingNumber: 'CGO-4K9P2Q',
+        senderName: 'Apex Logistics Qatar',
+        receiverName: 'Nordic Distro PK',
+        receiverPhone: '+92 300 555 0199',
+        origin: 'Doha, Qatar',
+        originCoords: [25.2854, 51.5310],
+        destination: 'Islamabad, PK',
+        destCoords: [33.6844, 73.0479],
+        currentLocation: 'Doha Sea Port',
+        currentCoords: [25.2854, 51.5310],
+        cargoType: 'Container',
+        weight: '14,200 kg',
+        shippingCost: '5400',
+        status: 'Sea Transit',
+        estimatedDelivery: '2026-11-15',
+        courier: 'Islamabad International Cargo',
+        driver: 'Capt. Marcus Aurel',
+        vehicle: 'MV Express Titan',
+        container: 'ICT-894012-X',
+        notes: 'Handle with extreme care.',
+        createdAt: new Date().toISOString()
+      }
+    ];
+
+    function getDB() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (!data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(initialShipments));
+        return initialShipments;
+      }
+      return JSON.parse(data);
+    }
+
+    function saveDB(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    /* --------------------------------------------------------------------------
+       2. ROUTING & CONTROLS
+       -------------------------------------------------------------------------- */
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(view => {
+        view.classList.remove('active');
+      });
+      const target = document.getElementById(viewId);
+      if (target) {
+        target.classList.add('active');
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    /* --------------------------------------------------------------------------
+       3. PUBLIC TRACKING & DYNAMIC TIMELINE GENERATION
+       -------------------------------------------------------------------------- */
+    let mapInstance = null;
+
+    function triggerSearch() {
+      const query = document.getElementById('home-tracking-input').value.trim().toUpperCase();
+      if (!query) return;
+
+      const db = getDB();
+      const shipment = db.find(s => s.trackingNumber.toUpperCase() === query);
+
+      if (shipment) {
+        renderTrackingView(shipment);
+        switchView('tracking-view');
+      } else {
+        showToast('Shipment record not found. Try CGO-4K9P2Q');
+      }
+    }
+
+    function renderTrackingView(data) {
+      document.getElementById('tr-number').innerText = data.trackingNumber;
+      document.getElementById('tr-origin').innerText = data.origin;
+      document.getElementById('tr-destination').innerText = data.destination;
+      document.getElementById('tr-location').innerText = data.currentLocation;
+      document.getElementById('tr-eta').innerText = data.estimatedDelivery;
+
+      document.getElementById('tr-sender').innerText = data.senderName;
+      document.getElementById('tr-receiver').innerText = data.receiverName;
+      document.getElementById('tr-contact').innerText = data.receiverPhone;
+      document.getElementById('tr-cargotype').innerText = data.cargoType;
+      document.getElementById('tr-weight').innerText = data.weight;
+      document.getElementById('tr-cost').innerText = data.shippingCost + ' QAR';
+      document.getElementById('tr-courier').innerText = data.courier;
+      document.getElementById('tr-driver').innerText = data.driver || 'Unassigned';
+      document.getElementById('tr-vehicle').innerText = data.vehicle || 'N/A';
+      document.getElementById('tr-container').innerText = data.container || 'N/A';
+      document.getElementById('tr-notes').innerText = data.notes || 'No special instructions.';
+
+      // Badge
+      const badge = document.getElementById('tr-status-badge');
+      badge.className = 'status-badge ' + getStatusClass(data.status);
+      badge.innerHTML = `<i class="fa-solid fa-circle"></i> ${data.status}`;
+
+      // Dynamic Timeline Rendering based on current stage index
+      const timelineContainer = document.getElementById('tr-timeline');
+      timelineContainer.innerHTML = '';
+
+      const currentIndex = ALL_STAGES.indexOf(data.status);
+
+      ALL_STAGES.forEach((stage, idx) => {
+        const isCompleted = idx <= currentIndex;
+        const isCurrent = idx === currentIndex;
+
+        const item = document.createElement('div');
+        item.className = `timeline-item ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''}`;
+        item.innerHTML = `
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <h4>${stage}</h4>
+            <p>${isCurrent ? 'Current Status: ' + data.currentLocation : (isCompleted ? 'Completed Checkpoint' : 'Pending Stage')}</p>
+          </div>
+        `;
+        timelineContainer.appendChild(item);
+      });
+
+      // Render Map
+      setTimeout(() => initMap(data), 200);
+    }
+
+    function getStatusClass(status) {
+      if (status === 'Delivered Successfully') return 'status-delivered';
+      if (status === 'Sea Transit' || status === 'Pickup in Transit' || status === 'Out for Delivery') return 'status-transit';
+      return 'status-pending';
+    }
+
+    function initMap(data) {
+      if (mapInstance) {
+        mapInstance.remove();
+      }
+
+      const origin = data.originCoords || [25.2854, 51.5310];
+      const dest = data.destCoords || [33.6844, 73.0479];
+      const current = data.currentCoords || [25.2854, 51.5310];
+
+      mapInstance = L.map('live-map').setView(current, 3);
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        maxZoom: 18
+      }).addTo(mapInstance);
+
+      L.circleMarker(origin, { color: '#81C784', radius: 8 }).addTo(mapInstance).bindPopup("Origin: " + data.origin);
+      L.circleMarker(dest, { color: '#E57373', radius: 8 }).addTo(mapInstance).bindPopup("Destination: " + data.destination);
+      L.circleMarker(current, { color: '#D48142', radius: 10 }).addTo(mapInstance).bindPopup("Current Position: " + data.currentLocation);
+
+      const polyline = L.polyline([origin, current, dest], { color: '#D48142', weight: 3, dashArray: '5, 10' }).addTo(mapInstance);
+      mapInstance.fitBounds(polyline.getBounds(), { padding: [30, 30] });
+    }
+
+    /* --------------------------------------------------------------------------
+       4. ADMIN AUTHENTICATION
+       -------------------------------------------------------------------------- */
+    let currentPin = '';
+
+    function handleAdminNav() {
+      if (sessionStorage.getItem('ICT_ADMIN_AUTH') === 'true') {
+        switchView('admin-dashboard-view');
+        renderAdminDashboard();
+      } else {
+        switchView('admin-login-view');
+      }
+    }
+
+    function enterPin(num) {
+      if (currentPin.length < 4) {
+        currentPin += num;
+        updatePinDots();
+      }
+    }
+
+    function clearPin() {
+      currentPin = currentPin.slice(0, -1);
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      for (let i = 0; i < 4; i++) {
+        const dot = document.getElementById(`dot-${i}`);
+        if (i < currentPin.length) {
+          dot.classList.add('filled');
+        } else {
+          dot.classList.remove('filled');
+        }
+      }
+    }
+
+    function submitPin() {
+      if (currentPin === ADMIN_PIN) {
+        sessionStorage.setItem('ICT_ADMIN_AUTH', 'true');
+        document.getElementById('login-error').style.visibility = 'hidden';
+        currentPin = '';
+        updatePinDots();
+        switchView('admin-dashboard-view');
+        renderAdminDashboard();
+        showToast('Administrator Session Authenticated');
+      } else {
+        const card = document.getElementById('login-card');
+        card.classList.add('shake');
+        document.getElementById('login-error').style.visibility = 'visible';
+        setTimeout(() => {
+          card.classList.remove('shake');
+          currentPin = '';
+          updatePinDots();
+        }, 500);
+      }
+    }
+
+    function adminLogout() {
+      sessionStorage.removeItem('ICT_ADMIN_AUTH');
+      showToast('Logged out successfully');
+      switchView('home-view');
+    }
+
+    /* --------------------------------------------------------------------------
+       5. ADMIN DASHBOARD & DIRECT STATUS CHANGE FEATURE
+       -------------------------------------------------------------------------- */
+    function renderAdminDashboard() {
+      const db = getDB();
+
+      document.getElementById('stat-total').innerText = db.length;
+      document.getElementById('stat-delivered').innerText = db.filter(s => s.status === 'Delivered Successfully').length;
+      document.getElementById('stat-transit').innerText = db.filter(s => s.status === 'Sea Transit' || s.status === 'Pickup in Transit').length;
+      document.getElementById('stat-pending').innerText = db.filter(s => s.status !== 'Delivered Successfully' && s.status !== 'Sea Transit').length;
+
+      renderAdminTable();
+    }
+
+    function renderAdminTable() {
+      let db = getDB();
+      const search = document.getElementById('admin-search').value.toLowerCase();
+      const filter = document.getElementById('filter-status').value;
+      const sort = document.getElementById('sort-by').value;
+
+      if (filter !== 'ALL') {
+        db = db.filter(s => s.status === filter);
+      }
+
+      if (search) {
+        db = db.filter(s => 
+          s.trackingNumber.toLowerCase().includes(search) ||
+          s.senderName.toLowerCase().includes(search) ||
+          s.destination.toLowerCase().includes(search)
+        );
+      }
+
+      if (sort === 'newest') db.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+      if (sort === 'oldest') db.sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt));
+      if (sort === 'tracking') db.sort((a,b) => a.trackingNumber.localeCompare(b.trackingNumber));
+
+      const tbody = document.getElementById('admin-table-body');
+      tbody.innerHTML = '';
+
+      db.forEach(item => {
+        const tr = document.createElement('tr');
+
+        // Build status options for inline dropdown selector
+        let statusOptionsHTML = '';
+        ALL_STAGES.forEach(st => {
+          const selected = item.status === st ? 'selected' : '';
+          statusOptionsHTML += `<option value="${st}" ${selected}>${st}</option>`;
+        });
+
+        tr.innerHTML = `
+          <td style="font-weight: 700; color: var(--accent-orange);">${item.trackingNumber}</td>
+          <td>${item.origin} &rarr; ${item.destination}</td>
+          <td>${item.receiverName}</td>
+          <td>
+            <select class="inline-status-select" onchange="updateStatusDirect('${item.id}', this.value)">
+              ${statusOptionsHTML}
+            </select>
+          </td>
+          <td>${item.estimatedDelivery}</td>
+          <td>
+            <div class="action-btns">
+              <button class="icon-btn" title="View" onclick="viewShipmentDirect('${item.trackingNumber}')"><i class="fa-solid fa-eye"></i></button>
+              <button class="icon-btn" title="Edit" onclick="openEditModal('${item.id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+              <button class="icon-btn delete" title="Delete" onclick="deleteShipment('${item.id}')"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // DIRECT STATUS UPDATE IN SHIPMENT LIST FEATURE
+    function updateStatusDirect(id, newStatus) {
+      const db = getDB();
+      const index = db.findIndex(s => s.id === id);
+      if (index !== -1) {
+        db[index].status = newStatus;
+        db[index].updatedAt = new Date().toISOString();
+        saveDB(db); // Automatically saves progress
+        showToast(`Status updated to: ${newStatus}`);
+        renderAdminDashboard();
+      }
+    }
+
+    function viewShipmentDirect(trackingNumber) {
+      document.getElementById('home-tracking-input').value = trackingNumber;
+      triggerSearch();
+    }
+
+    /* --------------------------------------------------------------------------
+       6. MODAL & SAVE PROGRESS ENGINE
+       -------------------------------------------------------------------------- */
+    function openAddModal() {
+      document.getElementById('modal-title').innerText = 'Create New Shipment Manifest';
+      document.getElementById('shipment-form').reset();
+      document.getElementById('form-edit-id').value = '';
+      document.getElementById('shipment-modal').classList.add('active');
+    }
+
+    function openEditModal(id) {
+      const db = getDB();
+      const item = db.find(s => s.id === id);
+      if (!item) return;
+
+      document.getElementById('modal-title').innerText = 'Edit Shipment Manifest';
+      document.getElementById('form-edit-id').value = item.id;
+      document.getElementById('form-tracking').value = item.trackingNumber;
+      document.getElementById('form-status').value = item.status;
+      document.getElementById('form-sender').value = item.senderName;
+      document.getElementById('form-receiver').value = item.receiverName;
+      document.getElementById('form-receiver-phone').value = item.receiverPhone;
+      document.getElementById('form-origin').value = item.origin;
+      document.getElementById('form-destination').value = item.destination;
+      document.getElementById('form-location').value = item.currentLocation;
+      document.getElementById('form-cargotype').value = item.cargoType;
+      document.getElementById('form-weight').value = item.weight;
+      document.getElementById('form-cost').value = item.shippingCost;
+      document.getElementById('form-eta').value = item.estimatedDelivery;
+      document.getElementById('form-courier').value = item.courier;
+      document.getElementById('form-driver').value = item.driver;
+      document.getElementById('form-vehicle').value = item.vehicle;
+      document.getElementById('form-container').value = item.container;
+      document.getElementById('form-notes').value = item.notes;
+
+      document.getElementById('shipment-modal').classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function saveShipment() {
+      const db = getDB();
+      const editId = document.getElementById('form-edit-id').value;
+
+      const payload = {
+        trackingNumber: document.getElementById('form-tracking').value.trim(),
+        status: document.getElementById('form-status').value,
+        senderName: document.getElementById('form-sender').value,
+        receiverName: document.getElementById('form-receiver').value,
+        receiverPhone: document.getElementById('form-receiver-phone').value,
+        origin: document.getElementById('form-origin').value,
+        destination: document.getElementById('form-destination').value,
+        currentLocation: document.getElementById('form-location').value,
+        cargoType: document.getElementById('form-cargotype').value,
+        weight: document.getElementById('form-weight').value,
+        shippingCost: document.getElementById('form-cost').value,
+        estimatedDelivery: document.getElementById('form-eta').value,
+        courier: document.getElementById('form-courier').value,
+        driver: document.getElementById('form-driver').value,
+        vehicle: document.getElementById('form-vehicle').value,
+        container: document.getElementById('form-container').value,
+        notes: document.getElementById('form-notes').value,
+        updatedAt: new Date().toISOString()
+      };
+
+      if (editId) {
+        const index = db.findIndex(s => s.id === editId);
+        if (index !== -1) {
+          db[index] = { ...db[index], ...payload };
+          showToast('Shipment updated successfully');
+        }
+      } else {
+        const newRecord = {
+          id: Date.now().toString(),
+          ...payload,
+          createdAt: new Date().toISOString(),
+          originCoords: [25.2854, 51.5310],
+          destCoords: [33.6844, 73.0479],
+          currentCoords: [25.2854, 51.5310]
+        };
+        db.push(newRecord);
+        showToast('New shipment manifest added');
+      }
+
+      saveDB(db); // Saves permanently to local database
+      closeModal('shipment-modal');
+      renderAdminDashboard();
+    }
+
+    function deleteShipment(id) {
+      if (confirm('Are you sure you want to delete this shipment manifest permanently?')) {
+        let db = getDB();
+        db = db.filter(s => s.id !== id);
+        saveDB(db);
+        renderAdminDashboard();
+        showToast('Shipment record deleted');
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       7. EXPORT ENGINE
+       -------------------------------------------------------------------------- */
+    function exportCSV() {
+      const db = getDB();
+      let csv = 'Tracking Number,Origin,Destination,Status,Receiver,Est. Delivery\n';
+      db.forEach(r => {
+        csv += `"${r.trackingNumber}","${r.origin}","${r.destination}","${r.status}","${r.receiverName}","${r.estimatedDelivery}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.setAttribute('href', url);
+      a.setAttribute('download', `islamabad_cargo_manifest_${Date.now()}.csv`);
+      a.click();
+    }
+
+    function downloadReceiptCSV() {
+      const tracking = document.getElementById('tr-number').innerText;
+      const db = getDB();
+      const item = db.find(s => s.trackingNumber === tracking);
+      if (!item) return;
+
+      let csv = 'FIELD,VALUE\n';
+      Object.keys(item).forEach(k => {
+        if (typeof item[k] !== 'object') {
+          csv += `"${k}","${item[k]}"\n`;
+        }
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.setAttribute('href', url);
+      a.setAttribute('download', `Receipt_${tracking}.csv`);
+      a.click();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      getDB();
+    });
+  </script>
+</body>
+</html>
